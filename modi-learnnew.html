@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modi — Learn the script of the Marathas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Modi&family=Noto+Serif+Devanagari:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ece3d0;
+  --paper-deep:#e0d4ba;
+  --ink:#22304a;
+  --ink-soft:#4a5468;
+  --vermilion:#bd3b2c;
+  --vermilion-soft:#d97a5f;
+  --gold:#a8862f;
+  --line:#c4b591;
+  --card:#f3ecdc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  background-image:radial-gradient(circle at 20% 10%,rgba(168,134,47,.06),transparent 40%),
+    radial-gradient(circle at 85% 80%,rgba(189,59,44,.05),transparent 45%);
+  color:var(--ink);
+  font-family:'Fraunces',Georgia,serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.modi{font-family:'Noto Sans Modi',serif}
+.dev{font-family:'Noto Serif Devanagari',serif}
+.mono{font-family:'Spline Sans Mono',monospace}
+
+/* ---------- header ---------- */
+header{
+  padding:3.5rem 1.5rem 2rem;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.eyebrow{
+  font-family:'Spline Sans Mono',monospace;
+  font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--vermilion);margin-bottom:1.4rem;
+}
+.hero-glyph{
+  font-family:'Noto Sans Modi',serif;
+  font-size:clamp(4rem,16vw,9rem);
+  line-height:1;color:var(--ink);
+  display:block;margin:.2rem 0 .4rem;
+}
+h1{
+  font-size:clamp(2rem,5vw,3.4rem);
+  font-weight:600;letter-spacing:-.01em;line-height:1.05;
+}
+h1 em{font-style:italic;color:var(--vermilion)}
+.sub{
+  max-width:46ch;margin:1.2rem auto 0;color:var(--ink-soft);
+  font-size:1.05rem;
+}
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(236,227,208,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  display:flex;justify-content:center;gap:.3rem;flex-wrap:wrap;
+  padding:.6rem;
+}
+nav button{
+  font-family:'Spline Sans Mono',monospace;
+  font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;
+  background:none;border:1px solid transparent;border-radius:2px;
+  color:var(--ink-soft);padding:.45rem .8rem;cursor:pointer;
+  transition:all .18s;
+}
+nav button:hover{color:var(--ink)}
+nav button.active{color:var(--vermilion);border-color:var(--vermilion)}
+nav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+main{max-width:1000px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+.panel{display:none;animation:fade .4s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.section-head{margin-bottom:1.8rem}
+.section-head h2{font-size:1.9rem;font-weight:600;letter-spacing:-.01em}
+.section-head p{color:var(--ink-soft);margin-top:.4rem;max-width:60ch}
+.group-label{
+  font-family:'Spline Sans Mono',monospace;font-size:.72rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  margin:2.2rem 0 .9rem;display:flex;align-items:center;gap:.8rem;
+}
+.group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- char grid ---------- */
+.grid{
+  display:grid;gap:.7rem;
+  grid-template-columns:repeat(auto-fill,minmax(118px,1fr));
+}
+.cell{
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:.9rem .5rem .7rem;text-align:center;cursor:pointer;
+  transition:transform .14s,box-shadow .14s,border-color .14s;
+  position:relative;
+}
+.cell:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(34,48,74,.12);border-color:var(--vermilion-soft)}
+.cell .m{font-family:'Noto Sans Modi',serif;font-size:2.6rem;line-height:1;color:var(--ink);display:block}
+.cell .d{font-family:'Noto Serif Devanagari',serif;font-size:1.5rem;color:var(--vermilion);margin-top:.35rem}
+.cell .r{font-family:'Spline Sans Mono',monospace;font-size:.7rem;color:var(--ink-soft);letter-spacing:.06em;margin-top:.25rem}
+.cell.sound::after{content:"♪";position:absolute;top:.4rem;right:.5rem;font-size:.7rem;color:var(--line)}
+
+/* ---------- flashcards ---------- */
+.drill-wrap{max-width:440px;margin:0 auto;text-align:center}
+.scoreline{
+  display:flex;justify-content:space-between;
+  font-family:'Spline Sans Mono',monospace;font-size:.8rem;
+  color:var(--ink-soft);margin-bottom:1.2rem;letter-spacing:.05em;
+}
+.scoreline b{color:var(--vermilion)}
+.flashcard{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:3rem 1.5rem;box-shadow:0 10px 30px rgba(34,48,74,.1);
+  margin-bottom:1.4rem;min-height:230px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+}
+.flashcard .prompt-label{
+  font-family:'Spline Sans Mono',monospace;font-size:.7rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;
+}
+.flashcard .big{font-family:'Noto Sans Modi',serif;font-size:6rem;line-height:1;color:var(--ink)}
+.flashcard .reveal{margin-top:1.2rem;min-height:2.4rem}
+.flashcard .reveal .d{font-family:'Noto Serif Devanagari',serif;font-size:2.4rem;color:var(--vermilion)}
+.flashcard .reveal .r{font-family:'Spline Sans Mono',monospace;font-size:.9rem;color:var(--ink-soft);margin-top:.2rem}
+.drill-controls{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn{
+  font-family:'Spline Sans Mono',monospace;font-size:.78rem;letter-spacing:.08em;
+  text-transform:uppercase;border-radius:3px;padding:.7rem 1.3rem;cursor:pointer;
+  border:1px solid var(--ink);background:none;color:var(--ink);transition:all .16s;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px}
+.btn.primary{background:var(--vermilion);border-color:var(--vermilion);color:#fff}
+.btn.primary:hover{background:var(--ink);border-color:var(--ink)}
+.btn.ghost{border-color:var(--line);color:var(--ink-soft)}
+.btn.ghost:hover{background:var(--paper-deep);color:var(--ink)}
+.drill-modes{display:flex;gap:.4rem;justify-content:center;margin-bottom:1.4rem;flex-wrap:wrap}
+.drill-modes button{
+  font-family:'Spline Sans Mono',monospace;font-size:.7rem;letter-spacing:.05em;
+  text-transform:uppercase;background:none;border:1px solid var(--line);
+  border-radius:2px;padding:.4rem .7rem;cursor:pointer;color:var(--ink-soft);
+}
+.drill-modes button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ---------- converter ---------- */
+.conv-grid{display:grid;grid-template-columns:1fr;gap:1.2rem}
+.io-box{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.io-box .io-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.6rem .9rem;border-bottom:1px solid var(--line);
+  background:var(--paper-deep);
+}
+.io-box .io-head span{font-family:'Spline Sans Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft)}
+#modiInput{
+  width:100%;min-height:120px;border:none;background:none;resize:vertical;
+  font-family:'Noto Sans Modi',serif;font-size:2rem;line-height:1.7;
+  padding:1rem;color:var(--ink);
+}
+#modiInput:focus{outline:none}
+#devOutput{
+  min-height:120px;padding:1rem;font-family:'Noto Serif Devanagari',serif;
+  font-size:2rem;line-height:1.7;color:var(--vermilion);white-space:pre-wrap;word-break:break-word;
+}
+#devOutput:empty::before{content:"देवनागरी इथे दिसेल…";color:var(--line)}
+.conv-actions{display:flex;gap:.5rem;margin:.3rem 0 1.4rem;flex-wrap:wrap}
+
+/* keyboard */
+.keyboard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 8px 24px rgba(34,48,74,.08)}
+.kb-tabs{display:flex;gap:.3rem;margin-bottom:.9rem;flex-wrap:wrap}
+.kb-tabs button{
+  font-family:'Spline Sans Mono',monospace;font-size:.68rem;letter-spacing:.06em;
+  text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:2px;
+  padding:.35rem .6rem;cursor:pointer;color:var(--ink-soft);
+}
+.kb-tabs button.active{background:var(--vermilion);color:#fff;border-color:var(--vermilion)}
+.kb-page{display:none;flex-wrap:wrap;gap:.4rem}
+.kb-page.active{display:flex}
+.key{
+  background:var(--paper);border:1px solid var(--line);border-radius:4px;
+  min-width:52px;padding:.45rem .3rem .3rem;cursor:pointer;text-align:center;
+  transition:transform .1s,background .12s,border-color .12s;flex:0 0 auto;
+}
+.key:hover{background:#fff;border-color:var(--vermilion-soft)}
+.key:active{transform:scale(.93)}
+.key .km{font-family:'Noto Sans Modi',serif;font-size:1.7rem;line-height:1;color:var(--ink);display:block}
+.key .kr{font-family:'Spline Sans Mono',monospace;font-size:.58rem;color:var(--ink-soft);margin-top:.2rem;display:block}
+.key.util{min-width:auto;padding:.45rem .8rem;display:flex;align-items:center}
+.key.util .label{font-family:'Spline Sans Mono',monospace;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.key.wide{flex:1 1 auto;justify-content:center}
+.hint{font-size:.85rem;color:var(--ink-soft);margin-top:.4rem;font-style:italic}
+
+/* barakhadi expandable keyboard */
+.bk-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.bk-cons{
+  background:var(--paper);border:1px solid var(--line);border-radius:5px;
+  min-width:60px;padding:.5rem .35rem .35rem;cursor:pointer;text-align:center;
+  transition:transform .1s,background .12s,border-color .12s;flex:0 0 auto;position:relative;
+}
+.bk-cons:hover{background:#fff;border-color:var(--vermilion-soft)}
+.bk-cons:active{transform:scale(.94)}
+.bk-cons.open{background:var(--ink);border-color:var(--ink)}
+.bk-cons.open .bkm,.bk-cons.open .bkr{color:var(--paper)}
+.bk-cons .bkm{font-family:'Noto Sans Modi',serif;font-size:1.8rem;line-height:1;color:var(--ink);display:block}
+.bk-cons .bkr{font-family:'Spline Sans Mono',monospace;font-size:.58rem;color:var(--ink-soft);margin-top:.2rem;display:block}
+.bk-cons::after{content:"›";position:absolute;bottom:1px;right:5px;font-size:.7rem;color:var(--line);transition:transform .15s}
+.bk-cons.open::after{transform:rotate(90deg);color:var(--vermilion-soft)}
+.bk-tray{
+  width:100%;display:none;gap:.35rem;flex-wrap:wrap;
+  background:var(--paper-deep);border:1px solid var(--line);border-radius:6px;
+  padding:.6rem;margin:-.2rem 0 .4rem;
+}
+.bk-tray.open{display:flex;animation:fade .25s ease}
+.bk-tray .tray-label{
+  width:100%;font-family:'Spline Sans Mono',monospace;font-size:.62rem;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.1rem;
+}
+.bk-syl{
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+  min-width:52px;padding:.4rem .3rem .3rem;cursor:pointer;text-align:center;transition:transform .1s,background .12s;
+}
+.bk-syl:hover{background:#fff;border-color:var(--vermilion-soft)}
+.bk-syl:active{transform:scale(.92)}
+.bk-syl .sm{font-family:'Noto Sans Modi',serif;font-size:1.5rem;line-height:1;color:var(--ink);display:block}
+.bk-syl .sr{font-family:'Spline Sans Mono',monospace;font-size:.55rem;color:var(--ink-soft);margin-top:.15rem;display:block}
+
+/* barakhadi reference table in alphabet tab */
+.bk-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table.bk-table{border-collapse:collapse;width:100%;min-width:680px}
+.bk-table th,.bk-table td{border:1px solid var(--line);padding:.45rem .3rem;text-align:center}
+.bk-table thead th{background:var(--paper-deep);font-family:'Spline Sans Mono',monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;position:sticky;top:0}
+.bk-table tbody th{background:var(--paper-deep);font-family:'Spline Sans Mono',monospace;font-size:.7rem;color:var(--vermilion);width:42px}
+.bk-table td .tm{font-family:'Noto Sans Modi',serif;font-size:1.5rem;color:var(--ink);display:block;line-height:1.1}
+.bk-table td .td{font-family:'Noto Serif Devanagari',serif;font-size:.95rem;color:var(--vermilion-soft);display:block}
+
+/* ===== Transcription chart: scannable full-syllable grid ===== */
+.scan-toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
+.scan-search{
+  flex:1 1 180px;font-family:'Spline Sans Mono',monospace;font-size:.8rem;
+  border:1px solid var(--line);border-radius:4px;padding:.5rem .7rem;background:var(--paper);color:var(--ink);
+}
+.scan-search:focus{outline:2px solid var(--vermilion-soft);outline-offset:1px;border-color:var(--vermilion-soft)}
+.scan-toolbar .hint-inline{font-family:'Spline Sans Mono',monospace;font-size:.66rem;letter-spacing:.04em;color:var(--ink-soft)}
+.scan-size{display:flex;gap:.3rem;align-items:center}
+.scan-size button{font-family:'Spline Sans Mono',monospace;font-size:.7rem;border:1px solid var(--line);background:var(--paper);border-radius:3px;width:26px;height:26px;cursor:pointer;color:var(--ink-soft)}
+.scan-size button:hover{border-color:var(--vermilion-soft);color:var(--ink)}
+
+.scan-chart{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.scan-grid{display:grid;min-width:max-content}
+.scan-corner,.scan-colhead,.scan-rowhead{
+  background:var(--paper-deep);position:sticky;
+  font-family:'Spline Sans Mono',monospace;color:var(--ink-soft);
+  display:flex;align-items:center;justify-content:center;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.scan-corner{top:0;left:0;z-index:4;font-size:.6rem;letter-spacing:.04em;color:var(--gold)}
+.scan-colhead{top:0;z-index:3;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;padding:.3rem 0}
+.scan-rowhead{
+  left:0;z-index:2;font-size:.95rem;color:var(--vermilion);cursor:pointer;
+  font-family:'Noto Serif Devanagari',serif;flex-direction:column;line-height:1;gap:1px;
+}
+.scan-rowhead small{font-family:'Spline Sans Mono',monospace;font-size:.5rem;color:var(--ink-soft)}
+.scan-rowhead:hover{background:var(--paper)}
+.scan-cell{
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;background:var(--card);transition:background .1s;padding:2px;position:relative;
+}
+.scan-cell:hover{background:#fff;box-shadow:inset 0 0 0 2px var(--vermilion-soft);z-index:1}
+.scan-cell:active{background:var(--paper-deep)}
+.scan-cell .csm{font-family:'Noto Sans Modi',serif;color:var(--ink);line-height:1}
+.scan-cell .csd{font-family:'Noto Serif Devanagari',serif;color:var(--vermilion-soft);line-height:1;margin-top:2px}
+.scan-grid.hide-dev .csd{display:none}
+.scan-cell.dim{opacity:.16;filter:grayscale(.6)}
+.scan-rowhead.dim{opacity:.2}
+.scan-rowhead.active-iso{background:var(--vermilion);color:#fff}
+.scan-rowhead.active-iso small{color:var(--paper-deep)}
+
+/* ===== Watch list (pin-your-own reference strip) ===== */
+.watchlist{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;margin-bottom:1.2rem}
+.watch-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.watch-title{font-family:'Spline Sans Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.watch-clear{font-family:'Spline Sans Mono',monospace;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:3px;padding:.25rem .55rem;color:var(--ink-soft);cursor:pointer}
+.watch-clear:hover{border-color:var(--vermilion-soft);color:var(--ink)}
+.watch-strip{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch;min-height:48px}
+.watch-empty{font-size:.82rem;color:var(--ink-soft);font-style:italic;max-width:60ch;align-self:center}
+.watch-chip{
+  display:flex;align-items:center;gap:.5rem;background:var(--paper);
+  border:1px solid var(--line);border-radius:6px;padding:.35rem .5rem;position:relative;
+}
+.watch-chip .wc-glyph{display:flex;flex-direction:column;align-items:center;cursor:pointer;line-height:1}
+.watch-chip .wc-glyph:hover .wcm{color:var(--vermilion)}
+.watch-chip .wcm{font-family:'Noto Sans Modi',serif;font-size:1.8rem;color:var(--ink)}
+.watch-chip .wcd{font-family:'Noto Serif Devanagari',serif;font-size:.95rem;color:var(--vermilion-soft);margin-top:1px}
+.watch-chip .wc-rom{font-family:'Spline Sans Mono',monospace;font-size:.6rem;color:var(--ink-soft);writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.05em}
+.watch-chip .wc-x{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);font-size:.7rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.watch-chip .wc-x:hover{background:var(--vermilion);color:#fff;border-color:var(--vermilion)}
+/* pair chip: bare consonant vs vowel form side by side */
+.watch-chip.pair .wc-glyph+.wc-glyph{border-left:1px solid var(--line);padding-left:.5rem;margin-left:.1rem}
+
+/* star pin button on chart cells */
+.scan-cell .pin{position:absolute;top:1px;right:2px;font-size:.62rem;color:var(--line);cursor:pointer;line-height:1;opacity:0;transition:opacity .12s}
+.scan-cell:hover .pin{opacity:1}
+.scan-cell .pin:hover{color:var(--gold)}
+.scan-cell .pin.pinned{opacity:1;color:var(--gold)}
+
+footer{
+  text-align:center;padding:2.5rem 1.5rem;border-top:1px solid var(--line);
+  color:var(--ink-soft);font-size:.85rem;
+}
+footer .modi{font-size:1.5rem;color:var(--ink);display:block;margin-bottom:.6rem}
+.note{background:rgba(189,59,44,.06);border-left:3px solid var(--vermilion);padding:.8rem 1rem;border-radius:0 4px 4px 0;font-size:.9rem;color:var(--ink-soft);margin:1.4rem 0}
+
+@media(min-width:760px){
+  .conv-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">The cursive hand of the Marathas · मोडी</div>
+  <span class="hero-glyph modi">𑘦𑘻𑘚𑘲</span>
+  <h1>Read, write &amp; type <em>Modi</em></h1>
+  <p class="sub">The flowing script that recorded six centuries of Marathi — land deeds, letters, and royal accounts. Learn its letters, drill your recognition, and type it live into Devanagari.</p>
+</header>
+
+<nav>
+  <button data-tab="learn" class="active">Alphabet</button>
+  <button data-tab="drill">Practice</button>
+  <button data-tab="type">Type &amp; Convert</button>
+  <button data-tab="about">About Modi</button>
+</nav>
+
+<main>
+  <!-- ============ LEARN ============ -->
+  <section class="panel active" id="learn">
+    <div class="section-head">
+      <h2>The Modi alphabet</h2>
+      <p>Each letter sits beside its Devanagari equivalent and a romanized reading. The mapping is one-to-one, so once you know the shapes, you can read anything typed in Modi. Tap any letter to hear its sound.</p>
+    </div>
+    <div class="group-label">Independent vowels · स्वर</div>
+    <div class="grid" id="g-vowels"></div>
+    <div class="group-label">Consonants · व्यंजन</div>
+    <div class="grid" id="g-cons"></div>
+    <div class="group-label">Vowel signs (mātrā) · these attach to a consonant</div>
+    <div class="grid" id="g-matra"></div>
+    <div class="group-label">Marks &amp; punctuation</div>
+    <div class="grid" id="g-marks"></div>
+    <div class="group-label">Digits · अंक</div>
+    <div class="grid" id="g-digits"></div>
+    <div class="group-label">Bārākhaḍī · every consonant in all its vowel forms</div>
+    <p style="color:var(--ink-soft);margin-bottom:1rem;max-width:62ch">This is the table to study. Notice how a mātrā reshapes the letter it attaches to — the vowel isn't just added beside the consonant, it changes the syllable's whole form. The columns are the ten vowel forms; tap a row header to hear the base consonant.</p>
+    <div class="bk-table-wrap"><table class="bk-table" id="bkTable"></table></div>
+  </section>
+
+  <!-- ============ DRILL ============ -->
+  <section class="panel" id="drill">
+    <div class="section-head">
+      <h2>Practice recognition</h2>
+      <p>A letter appears — recall it, then flip to check. Mark whether you knew it; your accuracy builds as you go.</p>
+    </div>
+    <div class="drill-modes">
+      <button data-set="vowels">Vowels</button>
+      <button data-set="cons" class="active">Consonants</button>
+      <button data-set="all">Everything</button>
+    </div>
+    <div class="drill-wrap">
+      <div class="scoreline">
+        <span>Seen <b id="seen">0</b></span>
+        <span>Known <b id="known">0</b></span>
+        <span>Accuracy <b id="acc">—</b></span>
+      </div>
+      <div class="flashcard">
+        <div class="prompt-label" id="dPromptLabel">Modi letter</div>
+        <div class="big modi" id="dFront">𑘎</div>
+        <div class="reveal" id="dBack" style="visibility:hidden">
+          <div class="dev" id="dDev">क</div>
+          <div class="r mono" id="dRom">ka</div>
+        </div>
+      </div>
+      <div class="drill-controls" id="dControls">
+        <button class="btn primary" id="flipBtn">Flip ↻</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TYPE ============ -->
+  <section class="panel" id="type">
+    <div class="section-head">
+      <h2>Transcribe a document</h2>
+      <p>Reading a Modi manuscript? Find each shape on the chart below — by appearance, no need to know its name — and tap it. Your transcription builds in Modi on the left and reads out in Devanagari on the right.</p>
+    </div>
+    <div class="conv-grid">
+      <div class="io-box">
+        <div class="io-head"><span>Modi · input</span><span class="modi">𑘦𑘻𑘚𑘲</span></div>
+        <textarea id="modiInput" placeholder="इथे टाइप करा…" spellcheck="false"></textarea>
+      </div>
+      <div class="io-box">
+        <div class="io-head"><span>Devanagari · output</span><span class="dev">देवनागरी</span></div>
+        <div id="devOutput"></div>
+      </div>
+    </div>
+    <div class="conv-actions">
+      <button class="btn ghost" id="copyDev">Copy Devanagari</button>
+      <button class="btn ghost" id="clearAll">Clear</button>
+      <button class="btn ghost" id="tryExample">Try an example</button>
+    </div>
+
+    <div class="watchlist" id="watchlist">
+      <div class="watch-head">
+        <span class="watch-title">Watch list — shapes to remember for this hand</span>
+        <button class="watch-clear" id="watchClear">Clear all</button>
+      </div>
+      <div class="watch-strip" id="watchStrip">
+        <span class="watch-empty">Pin any syllable from the chart (tap its ☆) to keep it here — handy for consonants that change shape with a vowel, like kh vs khu, or sa vs s.</span>
+      </div>
+    </div>
+
+    <div class="keyboard">
+      <div class="scan-toolbar">
+        <input type="text" class="scan-search" id="scanSearch" placeholder="Filter by sound if you know it (k, ṭh, ma…) — optional">
+        <span class="hint-inline">Tap a row's letter to isolate that consonant</span>
+        <span class="scan-size"><button id="sizeDown" title="Smaller">−</button><button id="sizeUp" title="Bigger">+</button></span>
+      </div>
+      <div class="scan-chart"><div class="scan-grid" id="scanGrid"></div></div>
+      <div class="kb-tabs" id="kbTabs" style="margin-top:1rem"></div>
+      <div id="kbPages"></div>
+      <p class="hint">Scan the chart for the shape you see in the document, tap it, and it appears above with its Devanagari. The rows below cover standalone vowels, punctuation (incl. virama ◌् for conjuncts) and digits.</p>
+    </div>
+    <div class="note">Match by shape, not by name. You don't need to know what a letter is called — find the glyph that looks like the one on the page and tap it. The Devanagari reading appears as you go, so the document reads itself out.</div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="panel" id="about">
+    <div class="section-head"><h2>About the script</h2></div>
+    <p style="max-width:65ch;margin-bottom:1rem">Modi (मोडी) is a cursive script used to write Marathi from roughly the 13th century until the mid-20th, when Devanagari became the standard. Its joined, flowing letters and continuous top-line were built for speed: a clerk could write Modi with a reed pen far faster than the angular Balbodh (Devanagari) reserved for print and scripture.</p>
+    <p style="max-width:65ch;margin-bottom:1rem">Under the Maratha Empire and the Peshwas it was the script of administration, so an enormous archive survives in it — revenue records, correspondence, land grants, account books. Reading it remains a vital skill for historians of the period.</p>
+    <p style="max-width:65ch;margin-bottom:1rem">Historical Modi often omitted vowel-length distinctions, nasal marks and word spacing, which makes handwritten manuscripts genuinely ambiguous to transliterate. The <strong>Unicode</strong> Modi block (U+11600–U+1165F), used by this tool, encodes a clean one-to-one mapping to Devanagari, so typed Modi converts unambiguously.</p>
+    <div class="note">This is a learning tool. It transliterates between Unicode Modi and Devanagari character-by-character; it does not interpret or auto-correct historical manuscript spellings.</div>
+  </section>
+</main>
+
+<footer>
+  <span class="modi">𑘤𑘮𑘲𑘝 𑘧𑘩𑘷𑘜</span>
+  Built for learners of Marathi’s historical hand · transliteration via the Unicode Modi block
+</footer>
+
+<script>
+/* ---------------- DATA ---------------- */
+const VOWELS=[
+ ['𑘀','अ','a'],['𑘁','आ','ā'],['𑘂','इ','i'],['𑘃','ई','ī'],
+ ['𑘄','उ','u'],['𑘅','ऊ','ū'],['𑘆','ऋ','ṛ'],['𑘇','ॠ','ṝ'],
+ ['𑘈','ऌ','ḷ'],['𑘉','ॡ','ḹ'],['𑘊','ए','e'],['𑘋','ऐ','ai'],
+ ['𑘌','ओ','o'],['𑘍','औ','au']
+];
+const CONS=[
+ ['𑘎','क','ka'],['𑘏','ख','kha'],['𑘐','ग','ga'],['𑘑','घ','gha'],['𑘒','ङ','ṅa'],
+ ['𑘓','च','ca'],['𑘔','छ','cha'],['𑘕','ज','ja'],['𑘖','झ','jha'],['𑘗','ञ','ña'],
+ ['𑘘','ट','ṭa'],['𑘙','ठ','ṭha'],['𑘚','ड','ḍa'],['𑘛','ढ','ḍha'],['𑘜','ण','ṇa'],
+ ['𑘝','त','ta'],['𑘞','थ','tha'],['𑘟','द','da'],['𑘠','ध','dha'],['𑘡','न','na'],
+ ['𑘢','प','pa'],['𑘣','फ','pha'],['𑘤','ब','ba'],['𑘥','भ','bha'],['𑘦','म','ma'],
+ ['𑘧','य','ya'],['𑘨','र','ra'],['𑘩','ल','la'],['𑘪','व','va'],
+ ['𑘫','श','śa'],['𑘬','ष','ṣa'],['𑘭','स','sa'],['𑘮','ह','ha'],['𑘯','ळ','ḷa']
+];
+const MATRA=[
+ ['𑘰','ा','-ā'],['𑘱','ि','-i'],['𑘲','ी','-ī'],['𑘳','ु','-u'],['𑘴','ू','-ū'],
+ ['𑘵','ृ','-ṛ'],['𑘶','ॄ','-ṝ'],['𑘷','ॢ','-ḷ'],['𑘸','ॣ','-ḹ'],
+ ['𑘹','े','-e'],['𑘺','ै','-ai'],['𑘻','ो','-o'],['𑘼','ौ','-au']
+];
+const MARKS=[
+ ['𑘽','ं','anusvāra'],['𑘾','ः','visarga'],['𑘿','्','virāma'],
+ ['𑙀','ँ','candra'],['𑙁','।','daṇḍa'],['𑙂','॥','double daṇḍa']
+];
+const DIGITS=[
+ ['𑙐','०','0'],['𑙑','१','1'],['𑙒','२','2'],['𑙓','३','3'],['𑙔','४','4'],
+ ['𑙕','५','5'],['𑙖','६','6'],['𑙗','७','7'],['𑙘','८','8'],['𑙙','९','9']
+];
+
+/* build conversion map Modi->Devanagari */
+const M2D={};
+[...VOWELS,...CONS,...MATRA,...MARKS,...DIGITS].forEach(([m,d])=>{M2D[m]=d});
+M2D[' ']=' ';M2D['\n']='\n';
+
+function convert(str){
+  let out='';
+  for(const ch of str){ out += (ch in M2D)?M2D[ch]:ch; }
+  return out;
+}
+
+/* ---------------- TABS ---------------- */
+const tabs=document.querySelectorAll('nav button');
+const panels=document.querySelectorAll('.panel');
+tabs.forEach(b=>b.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  panels.forEach(p=>p.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+}));
+
+/* ---------------- AUDIO (Web Audio simple tone fallback + speech) ---------------- */
+function speak(rom,dev){
+  try{
+    const u=new SpeechSynthesisUtterance(dev);
+    u.lang='mr-IN';u.rate=.8;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------------- BUILD GRIDS ---------------- */
+function buildGrid(id,arr,sound=true){
+  const el=document.getElementById(id);
+  arr.forEach(([m,d,r])=>{
+    const c=document.createElement('div');
+    c.className='cell'+(sound?' sound':'');
+    c.innerHTML=`<span class="m">${m}</span><span class="d">${d}</span><span class="r">${r}</span>`;
+    if(sound)c.addEventListener('click',()=>speak(r,d));
+    el.appendChild(c);
+  });
+}
+buildGrid('g-vowels',VOWELS);
+buildGrid('g-cons',CONS);
+buildGrid('g-matra',MATRA,false);
+buildGrid('g-marks',MARKS,false);
+buildGrid('g-digits',DIGITS,false);
+
+/* ---------------- DRILL ---------------- */
+let drillSet='cons',deck=[],cur=null,flipped=false,seen=0,known=0;
+const sets={vowels:VOWELS,cons:CONS,all:[...VOWELS,...CONS]};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){deck=shuffle(sets[drillSet]);next();}
+function next(){
+  if(deck.length===0)deck=shuffle(sets[drillSet]);
+  cur=deck.pop();flipped=false;
+  document.getElementById('dFront').textContent=cur[0];
+  document.getElementById('dDev').textContent=cur[1];
+  document.getElementById('dRom').textContent=cur[2];
+  document.getElementById('dBack').style.visibility='hidden';
+  renderControls();
+}
+function renderControls(){
+  const c=document.getElementById('dControls');
+  if(!flipped){
+    c.innerHTML='<button class="btn primary" id="flipBtn">Flip ↻</button>';
+    document.getElementById('flipBtn').onclick=flip;
+  }else{
+    c.innerHTML='<button class="btn ghost" id="noBtn">Didn’t know</button><button class="btn primary" id="yesBtn">Knew it ✓</button>';
+    document.getElementById('yesBtn').onclick=()=>mark(true);
+    document.getElementById('noBtn').onclick=()=>mark(false);
+  }
+}
+function flip(){flipped=true;document.getElementById('dBack').style.visibility='visible';renderControls();}
+function mark(ok){seen++;if(ok)known++;updateScore();next();}
+function updateScore(){
+  document.getElementById('seen').textContent=seen;
+  document.getElementById('known').textContent=known;
+  document.getElementById('acc').textContent=seen?Math.round(known/seen*100)+'%':'—';
+}
+document.querySelectorAll('.drill-modes button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.drill-modes button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');drillSet=b.dataset.set;newDeck();
+}));
+document.getElementById('flipBtn').onclick=flip;
+newDeck();
+
+/* ---------------- CONVERTER + KEYBOARD ---------------- */
+const input=document.getElementById('modiInput');
+const output=document.getElementById('devOutput');
+function refresh(){output.textContent=convert(input.value);}
+input.addEventListener('input',refresh);
+
+function insert(text){
+  const s=input.selectionStart??input.value.length;
+  const e=input.selectionEnd??input.value.length;
+  input.value=input.value.slice(0,s)+text+input.value.slice(e);
+  const pos=s+text.length;
+  input.setSelectionRange(pos,pos);
+  input.focus();refresh();
+}
+function backspace(){
+  const s=input.selectionStart,e=input.selectionEnd;
+  if(s!==e){input.value=input.value.slice(0,s)+input.value.slice(e);input.setSelectionRange(s,s);}
+  else if(s>0){
+    // remove one full codepoint (Modi chars are surrogate pairs)
+    const before=[...input.value.slice(0,s)];before.pop();
+    const rebuilt=before.join('');
+    input.value=rebuilt+input.value.slice(s);
+    input.setSelectionRange(rebuilt.length,rebuilt.length);
+  }
+  input.focus();refresh();
+}
+
+/* Ordered vowel forms for barakhadi: inherent 'a' (no sign) first, then the common Marathi set.
+   Each entry: [matraChar (''=inherent), devMatra, romSuffix] */
+const BK_FORMS=[
+ ['','','a'],['𑘰','ा','ā'],['𑘱','ि','i'],['𑘲','ी','ī'],['𑘳','ु','u'],
+ ['𑘴','ू','ū'],['𑘵','ृ','ṛ'],['𑘶','ॄ','ṝ'],['𑘷','ॢ','ḷ'],['𑘸','ॣ','ḹ'],
+ ['𑘹','े','e'],['𑘺','ै','ai'],['𑘻','ो','o'],['𑘼','ौ','au'],
+ ['𑘽','ं','ṃ'],['𑘾','ः','ḥ'],['𑙀','ँ','m̐']
+];
+
+/* ---- Build barakhadi reference table in the Alphabet tab ---- */
+(function buildBKTable(){
+  const t=document.getElementById('bkTable');
+  const HEAD_LABEL={'ṃ':'aṃ','ḥ':'aḥ','m̐':'aⁿ'};
+  let head='<thead><tr><th></th>';
+  BK_FORMS.forEach(([mm,dm,rs])=>{head+=`<th>${HEAD_LABEL[rs]||rs}</th>`;});
+  head+='</tr></thead>';
+  let body='<tbody>';
+  CONS.forEach(([mc,dc,rc])=>{
+    body+=`<tr><th>${rc}</th>`;
+    BK_FORMS.forEach(([mm,dm,rs])=>{
+      body+=`<td><span class="tm modi">${mc+mm}</span><span class="td dev">${dc+dm}</span></td>`;
+    });
+    body+='</tr>';
+  });
+  body+='</tbody>';
+  t.innerHTML=head+body;
+})();
+
+/* ---- Keyboard: tabs ---- */
+const kbTabs=document.getElementById('kbTabs');
+const kbPages=document.getElementById('kbPages');
+
+function makeUtilRow(page){
+  const space=document.createElement('button');
+  space.className='key util wide';space.innerHTML='<span class="label">space</span>';
+  space.addEventListener('click',()=>insert(' '));
+  const back=document.createElement('button');
+  back.className='key util';back.innerHTML='<span class="label">⌫ delete</span>';
+  back.addEventListener('click',backspace);
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;gap:.4rem;width:100%;margin-top:.3rem';
+  wrap.appendChild(space);wrap.appendChild(back);
+  page.appendChild(wrap);
+}
+
+/* ===== SCANNABLE TRANSCRIPTION CHART =====
+   A full barakhadi grid: 34 consonant rows x 17 vowel-form columns,
+   every cell a large tappable composed syllable. Built for matching shapes
+   off a manuscript without knowing the letter's name. */
+const scanGrid=document.getElementById('scanGrid');
+let cellPx=46; // adjustable glyph cell size
+
+function buildScanGrid(){
+  const cols=BK_FORMS.length;            // 17 vowel forms
+  const HEAD_LABEL={'a':'a','ā':'ā','i':'i','ī':'ī','u':'u','ū':'ū','ṛ':'ṛ','ṝ':'ṝ','ḷ':'ḷ','ḹ':'ḹ','e':'e','ai':'ai','o':'o','au':'au','ṃ':'aṃ','ḥ':'aḥ','m̐':'aⁿ'};
+  // grid-template: row-header col + N syllable cols
+  scanGrid.style.gridTemplateColumns=`52px repeat(${cols}, ${cellPx}px)`;
+  let html='';
+  // header row
+  html+=`<div class="scan-corner" style="height:${cellPx*0.55}px">shape↓ / vowel→</div>`;
+  BK_FORMS.forEach(([mm,dm,rs])=>{
+    html+=`<div class="scan-colhead" style="height:${cellPx*0.55}px">${HEAD_LABEL[rs]||rs}</div>`;
+  });
+  // consonant rows
+  CONS.forEach(([mc,dc,rc],ri)=>{
+    html+=`<div class="scan-rowhead" data-row="${ri}" style="height:${cellPx}px" title="isolate ${rc}">${dc}<small>${rc}</small></div>`;
+    BK_FORMS.forEach(([mm,dm,rs])=>{
+      const modi=mc+mm, dev=dc+dm;
+      const isMark=/[ṃḥ̐]/.test(rs);
+      const rom=isMark?rc+rs:rc.replace(/a$/,'')+rs;
+      html+=`<div class="scan-cell" data-row="${ri}" data-modi="${modi}" data-dev="${dev}"
+              data-rom="${rom}" data-base="${mc}" data-basedev="${dc}" data-baserom="${rc}"
+              style="height:${cellPx}px;width:${cellPx}px">
+              <span class="pin" data-pin="1" title="Pin to watch list">☆</span>
+              <span class="csm modi" style="font-size:${cellPx*0.55}px">${modi}</span>
+              <span class="csd dev" style="font-size:${cellPx*0.28}px">${dev}</span>
+            </div>`;
+    });
+  });
+  scanGrid.innerHTML=html;
+
+  // tap a syllable -> insert composed Modi (but not when tapping the pin star)
+  scanGrid.querySelectorAll('.scan-cell').forEach(cell=>{
+    cell.addEventListener('click',(e)=>{
+      if(e.target.dataset.pin){ togglePin(cell, e.target); return; }
+      insert(cell.dataset.modi);
+    });
+  });
+  syncPinStars();
+  // tap a row header -> isolate that consonant (toggle)
+  scanGrid.querySelectorAll('.scan-rowhead').forEach(rh=>{
+    rh.addEventListener('click',()=>{
+      const r=rh.dataset.row;
+      const already=rh.classList.contains('active-iso');
+      clearIsolation();
+      if(!already){
+        rh.classList.add('active-iso');
+        scanGrid.querySelectorAll('.scan-cell,.scan-rowhead').forEach(el=>{
+          if(el.dataset.row!==r) el.classList.add('dim');
+        });
+      }
+    });
+  });
+}
+function clearIsolation(){
+  scanGrid.querySelectorAll('.dim').forEach(el=>el.classList.remove('dim'));
+  scanGrid.querySelectorAll('.active-iso').forEach(el=>el.classList.remove('active-iso'));
+}
+
+/* ===== WATCH LIST ===== */
+const watchStrip=document.getElementById('watchStrip');
+const EMPTY_MSG='<span class="watch-empty">Pin any syllable from the chart (tap its ☆) to keep it here — handy for consonants that change shape with a vowel, like kh vs khu, or sa vs s.</span>';
+let watch=[]; // each: {modi,dev,rom,base,basedev,baserom}
+
+function togglePin(cell,star){
+  const modi=cell.dataset.modi;
+  const idx=watch.findIndex(w=>w.modi===modi);
+  if(idx>=0){watch.splice(idx,1);}
+  else{
+    watch.push({
+      modi, dev:cell.dataset.dev, rom:cell.dataset.rom,
+      base:cell.dataset.base, basedev:cell.dataset.basedev, baserom:cell.dataset.baserom
+    });
+  }
+  renderWatch(); syncPinStars();
+}
+function syncPinStars(){
+  scanGrid.querySelectorAll('.scan-cell').forEach(cell=>{
+    const star=cell.querySelector('.pin'); if(!star) return;
+    const on=watch.some(w=>w.modi===cell.dataset.modi);
+    star.textContent=on?'★':'☆';
+    star.classList.toggle('pinned',on);
+  });
+}
+function renderWatch(){
+  if(watch.length===0){watchStrip.innerHTML=EMPTY_MSG;return;}
+  watchStrip.innerHTML='';
+  watch.forEach((w,i)=>{
+    const chip=document.createElement('div');
+    chip.className='watch-chip pair';
+    // bare consonant (inherent 'a') beside the pinned vowel form, to compare shapes
+    const showBare = w.base!==w.modi; // only pair when the pinned form isn't the bare consonant itself
+    chip.innerHTML=
+      (showBare?`<span class="wc-glyph" title="bare ${w.baserom}" data-ins="${w.base}">
+          <span class="wcm">${w.base}</span><span class="wcd">${w.basedev}</span></span>`:'')
+      +`<span class="wc-glyph" title="${w.rom}" data-ins="${w.modi}">
+          <span class="wcm">${w.modi}</span><span class="wcd">${w.dev}</span></span>`
+      +`<span class="wc-rom">${w.rom}</span>`
+      +`<span class="wc-x" data-rm="${i}" title="Remove">✕</span>`;
+    watchStrip.appendChild(chip);
+  });
+  // wire chip glyphs -> insert; x -> remove
+  watchStrip.querySelectorAll('.wc-glyph').forEach(g=>{
+    g.addEventListener('click',()=>insert(g.dataset.ins));
+  });
+  watchStrip.querySelectorAll('.wc-x').forEach(x=>{
+    x.addEventListener('click',()=>{watch.splice(+x.dataset.rm,1);renderWatch();syncPinStars();});
+  });
+}
+document.getElementById('watchClear').onclick=()=>{watch=[];renderWatch();syncPinStars();};
+renderWatch();
+
+buildScanGrid();
+
+/* optional sound-based filter: dims rows whose romanization doesn't match */
+const scanSearch=document.getElementById('scanSearch');
+scanSearch.addEventListener('input',()=>{
+  const q=scanSearch.value.trim().toLowerCase();
+  clearIsolation();
+  if(!q){scanGrid.querySelectorAll('.dim').forEach(el=>el.classList.remove('dim'));return;}
+  CONS.forEach(([mc,dc,rc],ri)=>{
+    const base=rc.replace(/a$/,'').toLowerCase();   // 'kha' -> 'kh'
+    const match=base.startsWith(q)||rc.toLowerCase().startsWith(q);
+    scanGrid.querySelectorAll(`[data-row="${ri}"]`).forEach(el=>{
+      el.classList.toggle('dim',!match);
+    });
+  });
+});
+
+/* size controls */
+function rebuildSize(d){cellPx=Math.max(34,Math.min(72,cellPx+d));buildScanGrid();}
+document.getElementById('sizeUp').onclick=()=>rebuildSize(8);
+document.getElementById('sizeDown').onclick=()=>rebuildSize(-8);
+
+/* Secondary tabs: standalone vowels, marks (incl. virama, danda), digits */
+function buildPlainPage(arr,active){
+  const page=document.createElement('div');
+  page.className='kb-page'+(active?' active':'');
+  const grid=document.createElement('div');
+  grid.style.cssText='display:flex;flex-wrap:wrap;gap:.4rem;width:100%';
+  arr.forEach(([m,d,r])=>{
+    const k=document.createElement('button');
+    k.className='key';
+    k.innerHTML=`<span class="km">${m}</span><span class="kr">${r}</span>`;
+    k.addEventListener('click',()=>insert(m));
+    grid.appendChild(k);
+  });
+  page.appendChild(grid);
+  makeUtilRow(page);
+  return page;
+}
+const PAGES=[
+  ['Standalone vowels', buildPlainPage(VOWELS,true)],
+  ['Marks & punct.', buildPlainPage(MARKS,false)],
+  ['Digits', buildPlainPage(DIGITS,false)]
+];
+PAGES.forEach(([name,page],i)=>{
+  const tab=document.createElement('button');
+  tab.textContent=name;if(i===0)tab.classList.add('active');
+  tab.addEventListener('click',()=>{
+    kbTabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    kbPages.querySelectorAll('.kb-page').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');page.classList.add('active');
+  });
+  kbTabs.appendChild(tab);
+  kbPages.appendChild(page);
+});
+
+document.getElementById('clearAll').onclick=()=>{input.value='';refresh();input.focus();};
+document.getElementById('copyDev').onclick=()=>{
+  navigator.clipboard?.writeText(output.textContent||'');
+  const b=document.getElementById('copyDev');const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=t,1200);
+};
+document.getElementById('tryExample').onclick=()=>{
+  // मराठी भाषा  in Modi
+  input.value='𑘦𑘨𑘰𑘙𑘲 𑘥𑘰𑘬𑘰';refresh();input.focus();
+};
+refresh();
+</script>
+</body>
+</html>
